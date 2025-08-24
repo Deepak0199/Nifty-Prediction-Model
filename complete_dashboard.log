@@ -1,0 +1,8 @@
+2025-08-23 21:36:09,142 - INFO - 🚀 INITIALIZING COMPLETE TRADING DASHBOARD
+2025-08-23 21:36:09,607 - INFO - ✅ Authenticated as Deepak Kumar Singh
+2025-08-23 21:36:09,608 - INFO - 📊 Loading instruments from Kite API...
+2025-08-23 21:36:10,001 - INFO - ✅ Loaded 21076 instruments
+2025-08-23 21:36:10,006 - INFO - ✅ All Flask routes configured
+2025-08-23 21:36:10,006 - INFO - ✅ Complete Trading Dashboard initialized
+2025-08-23 21:36:10,060 - INFO - 🔗 Client connected
+2025-08-23 21:36:42,695 - INFO - 🔗 Client disconnected

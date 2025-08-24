@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Enhanced Trading Dashboard - Latest Version</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; min-height: 100vh; overflow-x: hidden;
+        }
+        
+        /* Enhanced Header */
+        .header {
+            background: rgba(0,0,0,0.4); padding: 20px;
+            border-bottom: 3px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        
+        .header-content {
+            max-width: 1800px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+        }
+        
+        .header-title h1 { 
+            font-size: 2rem; margin-bottom: 5px; 
+            background: linear-gradient(45deg, #00d2ff, #00ff88);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .header-subtitle { 
+            font-size: 0.9rem; opacity: 0.8; 
+            color: #e0e0e0;
+        }
+        
+        .status-panel {
+            display: flex; gap: 15px; align-items: center; flex-wrap: wrap;
+        }
+        .status-indicator {
+            padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; 
+            font-weight: bold; transition: all 0.3s;
+        }
+        .status-live { background: linear-gradient(135deg, #00ff88, #00cc6a); color: #000; }
+        .status-demo { background: linear-gradient(135deg, #ffa502, #ff7675); color: #000; }
+        .status-disconnected { background: linear-gradient(135deg, #ff4757, #c44569); color: #fff; }
+        
+        .container { max-width: 1800px; margin: 0 auto; padding: 25px; }
+        
+        /* Enhanced Control Panel */
+        .control-panel {
+            background: rgba(255,255,255,0.12); 
+            border-radius: 20px; 
+            padding: 25px;
+            backdrop-filter: blur(20px); 
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .control-content {
+            display: flex; gap: 25px; align-items: center; flex-wrap: wrap;
+        }
+        
+        .search-section {
+            flex: 1; min-width: 350px;
+        }
+        .search-section h3 { 
+            margin-bottom: 12px; font-size: 1.1rem; color: #00d2ff;
+            display: flex; align-items: center; gap: 8px;
+        }
+        
+        .search-container { position: relative; }
+        .search-box {
+            width: 100%; padding: 15px 20px; border-radius: 12px; 
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1); color: white; 
+            font-size: 1rem; transition: all 0.3s;
+        }
+        .search-box:focus { 
+            background: rgba(255,255,255,0.2); 
+            border-color: #00d2ff;
+            outline: none; 
+            box-shadow: 0 0 20px rgba(0,210,255,0.3);
+        }
+        .search-box::placeholder { color: rgba(255,255,255,0.6); }
+        
+        .search-results {
+            position: absolute; z-index: 2000; 
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(20px);
+            border-radius: 12px; margin-top: 8px; 
+            max-height: 350px; overflow-y: auto;
+            width: 100%; border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        .search-result {
+            padding: 15px 20px; cursor: pointer; 
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.2s;
+        }
+        .search-result:hover { 
+            background: rgba(0,210,255,0.2); 
+            transform: translateX(5px);
+        }
+        .search-symbol { 
+            font-weight: bold; color: #00d2ff; font-size: 1.1rem;
+        }
+        .search-name { 
+            font-size: 0.85rem; opacity: 0.8; margin-top: 3px; 
+        }
+        .search-exchange {
+            font-size: 0.75rem; opacity: 0.6; 
+            background: rgba(255,255,255,0.1); 
+            padding: 2px 8px; border-radius: 10px; 
+            display: inline-block; margin-top: 5px;
+        }
+        
+        .control-buttons {
+            display: flex; gap: 12px; flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 24px; border: none; border-radius: 12px; 
+            cursor: pointer; font-weight: bold; font-size: 0.9rem;
+            transition: all 0.3s; text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5); 
+            color: white; box-shadow: 0 5px 15px rgba(0,210,255,0.4);
+        }
+        .btn-primary:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 25px rgba(0,210,255,0.6);
+        }
+        .btn-success { 
+            background: linear-gradient(135deg, #00ff88, #00cc6a); 
+            color: black; box-shadow: 0 5px 15px rgba(0,255,136,0.4);
+        }
+        .btn-danger { 
+            background: linear-gradient(135deg, #ff4757, #c44569); 
+            color: white; box-shadow: 0 5px 15px rgba(255,71,87,0.4);
+        }
+        
+        /* ENHANCED MARKET INDICES SECTION */
+        .indices-section {
+            margin-bottom: 35px;
+        }
+        
+        .indices-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 25px; flex-wrap: wrap; gap: 15px;
+        }
+        .indices-header h2 { 
+            font-size: 1.6rem; color: #00d2ff;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .indices-status {
+            background: rgba(0,0,0,0.4); 
+            padding: 8px 16px; border-radius: 20px;
+            font-size: 0.85rem; backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .live-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #00ff88; display: inline-block;
+            margin-right: 6px; animation: pulse 2s infinite;
+        }
+        
+        .indices-grid {
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .index-card {
+            background: rgba(255,255,255,0.12); 
+            border-radius: 18px; padding: 25px;
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative; overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .index-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, #00d2ff 0%, #00ff88 50%, #ffa502 100%);
+            border-radius: 18px 18px 0 0;
+        }
+        
+        .index-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,210,255,0.2);
+            border-color: rgba(0,210,255,0.3);
+        }
+        
+        .index-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .index-name { 
+            font-size: 1rem; opacity: 0.9; 
+            text-transform: uppercase; letter-spacing: 1px;
+            font-weight: 600; color: #e0e0e0;
+        }
+        .index-sector {
+            font-size: 0.75rem; opacity: 0.6;
+            background: rgba(255,255,255,0.1);
+            padding: 4px 8px; border-radius: 10px;
+        }
+        
+        .index-value { 
+            font-size: 2rem; font-weight: bold; 
+            margin: 12px 0; color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .index-change-container {
+            display: flex; justify-content: space-between; 
+            align-items: center; margin: 15px 0;
+        }
+        
+        .index-change { 
+            font-size: 1.1rem; font-weight: bold;
+            padding: 8px 16px; border-radius: 20px;
+            display: inline-flex; align-items: center; gap: 5px;
+            transition: all 0.3s;
+        }
+        
+        .positive { 
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000; box-shadow: 0 4px 15px rgba(0,255,136,0.3);
+        }
+        .negative { 
+            background: linear-gradient(135deg, #ff4757, #c44569);
+            color: #fff; box-shadow: 0 4px 15px rgba(255,71,87,0.3);
+        }
+        .neutral { 
+            background: linear-gradient(135deg, #ffa502, #ff7675);
+            color: #000; box-shadow: 0 4px 15px rgba(255,165,2,0.3);
+        }
+        
+        .index-details {
+            display: flex; justify-content: space-between; 
+            align-items: center; margin-top: 15px;
+            padding-top: 15px; 
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .index-volume {
+            font-size: 0.8rem; opacity: 0.7;
+        }
+        .index-time {
+            font-size: 0.8rem; opacity: 0.6;
+            display: flex; align-items: center; gap: 5px;
+        }
+        
+        /* Performance Metrics Grid */
+        .metrics-grid {
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px; margin-bottom: 35px;
+        }
+        
+        .metric-card {
+            background: rgba(255,255,255,0.12); 
+            border-radius: 18px; padding: 25px;
+            backdrop-filter: blur(20px); text-align: center;
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: all 0.3s; position: relative;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .metric-card:hover { 
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .metric-card h3 { 
+            margin-bottom: 15px; color: #00d2ff; 
+            font-size: 1rem; display: flex;
+            align-items: center; justify-content: center; gap: 8px;
+        }
+        .metric-value { 
+            font-size: 2rem; font-weight: bold; 
+            margin-bottom: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .metric-label { 
+            font-size: 0.85rem; opacity: 0.8; 
+        }
+        
+        /* Enhanced Trading Signals */
+        .signals-section {
+            margin-top: 35px;
+        }
+        
+        .signals-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 30px; flex-wrap: wrap; gap: 15px;
+        }
+        .signals-header h2 {
+            font-size: 1.6rem; color: #00d2ff;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .signals-info {
+            font-size: 0.85rem; opacity: 0.8;
+            background: rgba(0,0,0,0.4); 
+            padding: 10px 16px; border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .signals-grid {
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 25px;
+        }
+        
+        .signal-card {
+            background: rgba(255,255,255,0.12); 
+            border-radius: 18px; padding: 25px;
+            border-left: 5px solid #666; 
+            backdrop-filter: blur(20px);
+            transition: all 0.4s; position: relative;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .signal-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .signal-buy { border-left-color: #00ff88; }
+        .signal-sell { border-left-color: #ff4757; }
+        .signal-hold { border-left-color: #ffa502; }
+        
+        .signal-header {
+            display: flex; justify-content: space-between; 
+            align-items: flex-start; margin-bottom: 20px;
+        }
+        
+        .signal-info h4 {
+            font-size: 1.3rem; font-weight: bold; 
+            color: #00d2ff; margin-bottom: 5px;
+        }
+        .signal-price { 
+            font-size: 1.1rem; opacity: 0.9; 
+        }
+        
+        .signal-type {
+            padding: 10px 18px; border-radius: 25px; 
+            font-weight: bold; font-size: 0.9rem;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .signal-buy .signal-type { 
+            background: linear-gradient(135deg, #00ff88, #00cc6a); color: #000; 
+        }
+        .signal-sell .signal-type { 
+            background: linear-gradient(135deg, #ff4757, #c44569); color: #fff; 
+        }
+        .signal-hold .signal-type { 
+            background: linear-gradient(135deg, #ffa502, #ff7675); color: #000; 
+        }
+        
+        .confidence-section {
+            margin: 20px 0;
+        }
+        .confidence-label { 
+            font-size: 1rem; margin-bottom: 10px; 
+            font-weight: bold; display: flex;
+            justify-content: space-between; align-items: center;
+        }
+        
+        .confidence-bar {
+            width: 100%; height: 12px; 
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px; overflow: hidden;
+            position: relative;
+        }
+        .confidence-fill {
+            height: 100%; border-radius: 6px;
+            background: linear-gradient(90deg, #ff4757 0%, #ffa502 50%, #00ff88 100%);
+            transition: width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+        }
+        .confidence-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .indicators {
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 15px; margin: 20px 0;
+        }
+        
+        .indicator {
+            text-align: center; padding: 15px 10px; 
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px; transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .indicator:hover { 
+            background: rgba(0,210,255,0.2); 
+            transform: translateY(-2px);
+        }
+        
+        .indicator-value { 
+            font-weight: bold; font-size: 1.2rem; 
+            margin-bottom: 5px; color: #ffffff;
+        }
+        .indicator-label { 
+            font-size: 0.75rem; opacity: 0.8; 
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        
+        .trade-params {
+            display: grid; grid-template-columns: repeat(3, 1fr); 
+            gap: 15px; margin-top: 20px;
+        }
+        .trade-param { 
+            text-align: center; padding: 15px; 
+            background: rgba(0,0,0,0.2); border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+        .trade-param:hover {
+            background: rgba(0,0,0,0.4);
+            transform: translateY(-2px);
+        }
+        .trade-param strong { 
+            display: block; margin-bottom: 8px; 
+            color: #00d2ff; font-size: 0.9rem;
+        }
+        
+        .signal-summary {
+            margin-top: 20px; padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem; opacity: 0.8; 
+            text-align: center; line-height: 1.6;
+        }
+        
+        /* Loading and Empty States */
+        .loading { 
+            display: flex; justify-content: center; 
+            align-items: center; height: 200px; 
+            font-size: 1.2rem; opacity: 0.8;
+        }
+        
+        .loading::after {
+            content: ''; width: 20px; height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid #00d2ff;
+            border-radius: 50%; margin-left: 10px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .empty-state {
+            text-align: center; padding: 50px 20px; 
+            opacity: 0.7; background: rgba(255,255,255,0.05);
+            border-radius: 15px; border: 2px dashed rgba(255,255,255,0.2);
+        }
+        .empty-state h3 { margin-bottom: 15px; color: #00d2ff; }
+        .empty-state p { margin-bottom: 20px; line-height: 1.6; }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .header { padding: 15px; }
+            .header-content { flex-direction: column; gap: 15px; text-align: center; }
+            .control-content { flex-direction: column; }
+            .indices-grid { grid-template-columns: 1fr; }
+            .signals-grid { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .indices-header { flex-direction: column; text-align: center; }
+            .signals-header { flex-direction: column; text-align: center; }
+        }
+        
+        @media (max-width: 480px) {
+            .metrics-grid { grid-template-columns: 1fr; }
+            .search-section { min-width: auto; }
+            .control-buttons { justify-content: center; }
+        }
+        
+        /* Animations */
+        .fadeIn { 
+            animation: fadeIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(30px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        @keyframes pulse { 
+            0%, 100% { opacity: 1; transform: scale(1); } 
+            50% { opacity: 0.7; transform: scale(1.1); } 
+        }
+        
+        /* Loading Shimmer Effect */
+        .loading-shimmer {
+            background: linear-gradient(90deg, 
+                rgba(255,255,255,0.1) 25%, 
+                rgba(255,255,255,0.2) 50%, 
+                rgba(255,255,255,0.1) 75%);
+            background-size: 200% 100%;
+            animation: shimmer-loading 1.5s infinite;
+        }
+        @keyframes shimmer-loading {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        ::-webkit-scrollbar-thumb { 
+            background: rgba(0,210,255,0.5); 
+            border-radius: 4px; 
+        }
+        ::-webkit-scrollbar-thumb:hover { 
+            background: rgba(0,210,255,0.7); 
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>🎯 Enhanced Trading Dashboard</h1>
+                <div class="header-subtitle">
+                    Real-time Technical Analysis • Market Indices • Advanced Signals • Watchlist Management
+                </div>
+            </div>
+            <div class="status-panel">
+                <span class="status-indicator status-disconnected" id="connection-status">
+                    🔗 Connecting...
+                </span>
+                <span class="status-indicator status-demo" id="auth-status">
+                    🎭 Demo Mode
+                </span>
+                <span style="font-size: 0.8rem; opacity: 0.8;" id="last-update">
+                    ⏰ Never updated
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Enhanced Control Panel -->
+        <div class="control-panel">
+            <div class="control-content">
+                <div class="search-section">
+                    <h3>🔍 Search & Add Stocks to Watchlist</h3>
+                    <div class="search-container">
+                        <input 
+                            type="text" 
+                            class="search-box" 
+                            id="stock-search" 
+                            placeholder="Search stocks by symbol or name (e.g., RELIANCE, TCS, HDFC, INFY)..." 
+                            autocomplete="off"
+                        />
+                        <div class="search-results" id="search-results" style="display: none;"></div>
+                    </div>
+                </div>
+                <div class="control-buttons">
+                    <button class="btn btn-primary" onclick="refreshAllData()">
+                        🔄 Refresh All Data
+                    </button>
+                    <button class="btn btn-success" onclick="toggleAutoRefresh()" id="auto-refresh-btn">
+                        ▶️ Auto Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ENHANCED MARKET INDICES SECTION -->
+        <div class="indices-section">
+            <div class="indices-header">
+                <h2>📊 Live Market Indices</h2>
+                <div class="indices-status" id="indices-status">
+                    <span class="live-dot"></span>
+                    Loading market data...
+                </div>
+            </div>
+            <div class="indices-grid" id="indices-container">
+                <!-- Default loading cards -->
+                <div class="index-card loading-shimmer">
+                    <div class="index-header">
+                        <div class="index-name">NIFTY 50</div>
+                        <div class="index-sector">Broad Market</div>
+                    </div>
+                    <div class="index-value">Loading...</div>
+                    <div class="index-change-container">
+                        <div class="index-change neutral">-- (--)</div>
+                    </div>
+                    <div class="index-details">
+                        <div class="index-volume">Volume: --</div>
+                        <div class="index-time">🕐 Loading...</div>
+                    </div>
+                </div>
+                
+                <div class="index-card loading-shimmer">
+                    <div class="index-header">
+                        <div class="index-name">BANK NIFTY</div>
+                        <div class="index-sector">Banking</div>
+                    </div>
+                    <div class="index-value">Loading...</div>
+                    <div class="index-change-container">
+                        <div class="index-change neutral">-- (--)</div>
+                    </div>
+                    <div class="index-details">
+                        <div class="index-volume">Volume: --</div>
+                        <div class="index-time">🕐 Loading...</div>
+                    </div>
+                </div>
+                
+                <div class="index-card loading-shimmer">
+                    <div class="index-header">
+                        <div class="index-name">NIFTY IT</div>
+                        <div class="index-sector">Technology</div>
+                    </div>
+                    <div class="index-value">Loading...</div>
+                    <div class="index-change-container">
+                        <div class="index-change neutral">-- (--)</div>
+                    </div>
+                    <div class="index-details">
+                        <div class="index-volume">Volume: --</div>
+                        <div class="index-time">🕐 Loading...</div>
+                    </div>
+                </div>
+                
+                <div class="index-card loading-shimmer">
+                    <div class="index-header">
+                        <div class="index-name">SENSEX</div>
+                        <div class="index-sector">Broad Market</div>
+                    </div>
+                    <div class="index-value">Loading...</div>
+                    <div class="index-change-container">
+                        <div class="index-change neutral">-- (--)</div>
+                    </div>
+                    <div class="index-details">
+                        <div class="index-volume">Volume: --</div>
+                        <div class="index-time">🕐 Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Performance Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <h3>📈 Market Sentiment</h3>
+                <div class="metric-value" id="market-sentiment">Loading...</div>
+                <div class="metric-label">Technical Outlook</div>
+            </div>
+            <div class="metric-card">
+                <h3>🔥 Active Signals</h3>
+                <div class="metric-value" id="active-signals">Loading...</div>
+                <div class="metric-label">High Confidence Trades</div>
+            </div>
+            <div class="metric-card">
+                <h3>🎯 Avg Confidence</h3>
+                <div class="metric-value" id="avg-confidence">Loading...</div>
+                <div class="metric-label">Signal Strength</div>
+            </div>
+            <div class="metric-card">
+                <h3>⚡ Trend Strength</h3>
+                <div class="metric-value" id="trend-strength">Loading...</div>
+                <div class="metric-label">Market Momentum</div>
+            </div>
+        </div>
+        
+        <!-- Enhanced Trading Signals -->
+        <div class="signals-section">
+            <div class="signals-header">
+                <h2>🚀 Advanced Technical Trading Signals</h2>
+                <div class="signals-info">
+                    📊 RSI • MACD • ADX • Bollinger Bands • Volume Analysis • ML Predictions
+                </div>
+            </div>
+            <div class="signals-grid" id="signals-container">
+                <div class="loading">
+                    Loading comprehensive technical analysis
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables
+        let socket = null;
+        let autoRefreshEnabled = true;
+        let searchTimeout = null;
+        let lastIndicesUpdate = null;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+        
+        // Initialize WebSocket connection
+        function initializeWebSocket() {
+            try {
+                console.log('🔌 Initializing WebSocket connection...');
+                socket = io({
+                    transports: ['websocket', 'polling'],
+                    timeout: 5000,
+                    reconnection: true,
+                    reconnectionAttempts: maxReconnectAttempts,
+                    reconnectionDelay: 1000
+                });
+                
+                setupWebSocketHandlers();
+            } catch (error) {
+                console.error('❌ WebSocket initialization failed:', error);
+                updateConnectionStatus('disconnected');
+            }
+        }
+        
+        function setupWebSocketHandlers() {
+            socket.on('connect', function() {
+                console.log('✅ WebSocket connected successfully');
+                reconnectAttempts = 0;
+                updateConnectionStatus('connected');
+                
+                // Request initial data after connection
+                setTimeout(() => {
+                    loadMarketIndices();
+                    refreshTechnicalSignals();
+                }, 1500);
+            });
+            
+            socket.on('disconnect', function(reason) {
+                console.log('❌ WebSocket disconnected:', reason);
+                updateConnectionStatus('disconnected');
+            });
+            
+            socket.on('connect_error', function(error) {
+                console.error('❌ WebSocket connection error:', error);
+                reconnectAttempts++;
+                if (reconnectAttempts >= maxReconnectAttempts) {
+                    updateConnectionStatus('failed');
+                }
+            });
+            
+            socket.on('status', function(data) {
+                console.log('📊 Status update received:', data);
+                updateAuthStatus(data);
+            });
+            
+            socket.on('comprehensive_update', function(data) {
+                console.log('📡 Comprehensive update received:', data);
+                updateTechnicalSignals(data.signals);
+                updateMarketOverview(data.market_overview);
+                updateLastUpdateTime();
+            });
+        }
+        
+        function updateConnectionStatus(status) {
+            const statusElement = document.getElementById('connection-status');
+            
+            switch (status) {
+                case 'connected':
+                    statusElement.textContent = '✅ Connected';
+                    statusElement.className = 'status-indicator status-live';
+                    break;
+                case 'disconnected':
+                    statusElement.textContent = '❌ Disconnected';
+                    statusElement.className = 'status-indicator status-disconnected';
+                    break;
+                case 'failed':
+                    statusElement.textContent = '⚠️ Connection Failed';
+                    statusElement.className = 'status-indicator status-disconnected';
+                    break;
+                default:
+                    statusElement.textContent = '🔗 Connecting...';
+                    statusElement.className = 'status-indicator status-demo';
+            }
+        }
+        
+        function updateAuthStatus(data) {
+            const authElement = document.getElementById('auth-status');
+            
+            if (data && data.authenticated) {
+                authElement.textContent = `✅ Live: ${data.user || 'User'}`;
+                authElement.className = 'status-indicator status-live';
+            } else {
+                authElement.textContent = '🎭 Demo Mode';
+                authElement.className = 'status-indicator status-demo';
+            }
+        }
+        
+        // Enhanced Stock Search Functionality
+        function setupSearchFunctionality() {
+            const searchInput = document.getElementById('stock-search');
+            
+            searchInput.addEventListener('input', function(e) {
+                const query = e.target.value.trim();
+                
+                if (searchTimeout) clearTimeout(searchTimeout);
+                
+                if (query.length < 2) {
+                    hideSearchResults();
+                    return;
+                }
+                
+                searchTimeout = setTimeout(() => performStockSearch(query), 300);
+            });
+            
+            // Hide results when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.search-container')) {
+                    hideSearchResults();
+                }
+            });
+        }
+        
+        function performStockSearch(query) {
+            console.log('🔍 Searching for:', query);
+            
+            fetch(`/api/search-stocks?q=${encodeURIComponent(query)}`)
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return response.json();
+                })
+                .then(data => {
+                    displaySearchResults(data, query);
+                })
+                .catch(error => {
+                    console.error('❌ Search error:', error);
+                    showSearchError('Search failed. Please try again.');
+                });
+        }
+        
+        function displaySearchResults(data, query) {
+            const resultsContainer = document.getElementById('search-results');
+            
+            if (data.status === 'success' && data.data && data.data.length > 0) {
+                resultsContainer.innerHTML = data.data.map(stock => `
+                    <div class="search-result" onclick="addToWatchlist('${stock.symbol}', '${stock.exchange}')">
+                        <div class="search-symbol">${stock.exchange}:${stock.symbol}</div>
+                        <div class="search-name">${stock.name}</div>
+                        <div class="search-exchange">${stock.exchange}</div>
+                    </div>
+                `).join('');
+                showSearchResults();
+            } else {
+                resultsContainer.innerHTML = `
+                    <div class="search-result" style="opacity: 0.6; cursor: default;">
+                        No results found for "${query}"
+                    </div>
+                `;
+                showSearchResults();
+            }
+        }
+        
+        function showSearchError(message) {
+            const resultsContainer = document.getElementById('search-results');
+            resultsContainer.innerHTML = `
+                <div class="search-result" style="color: #ff4757; cursor: default;">
+                    ❌ ${message}
+                </div>
+            `;
+            showSearchResults();
+        }
+        
+        function showSearchResults() {
+            document.getElementById('search-results').style.display = 'block';
+        }
+        
+        function hideSearchResults() {
+            document.getElementById('search-results').style.display = 'none';
+        }
+        
+        function addToWatchlist(symbol, exchange) {
+            console.log('➕ Adding to watchlist:', symbol, exchange);
+            
+            fetch('/api/watchlist/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ symbol, exchange })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    console.log('✅ Successfully added to watchlist:', symbol);
+                    hideSearchResults();
+                    document.getElementById('stock-search').value = '';
+                    
+                    // Show success feedback
+                    showNotification(`Added ${symbol} to watchlist!`, 'success');
+                    
+                    // Refresh signals after adding
+                    setTimeout(refreshTechnicalSignals, 2000);
+                } else {
+                    console.error('❌ Failed to add to watchlist:', data.message);
+                    showNotification(`Failed to add ${symbol}: ${data.message}`, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('❌ Watchlist error:', error);
+                showNotification('Error adding to watchlist. Please try again.', 'error');
+            });
+        }
+        
+        // Enhanced Market Indices Loading
+        function loadMarketIndices() {
+            console.log('📊 Loading market indices...');
+            updateIndicesStatus('Loading market data...');
+            
+            fetch('/api/indices')
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('📊 Indices data received:', data);
+                    displayMarketIndices(data);
+                })
+                .catch(error => {
+                    console.error('❌ Error loading indices:', error);
+                    displayDemoIndices();
+                });
+        }
+        
+        function displayMarketIndices(data) {
+            const container = document.getElementById('indices-container');
+            
+            if (data.status === 'success' && data.data && data.data.length > 0) {
+                container.innerHTML = data.data.map(index => {
+                    const changeClass = index.change > 0 ? 'positive' : 
+                                       index.change < 0 ? 'negative' : 'neutral';
+                    const changeSymbol = index.change > 0 ? '+' : '';
+                    const arrow = index.change > 0 ? '↗️' : index.change < 0 ? '↘️' : '➡️';
+                    
+                    return `
+                        <div class="index-card fadeIn">
+                            <div class="index-header">
+                                <div class="index-name">${index.display_name || index.name}</div>
+                                <div class="index-sector">${index.sector || 'Market'}</div>
+                            </div>
+                            <div class="index-value">
+                                ₹${parseFloat(index.last_price || index.value || 0).toLocaleString('en-IN', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                })}
+                            </div>
+                            <div class="index-change-container">
+                                <div class="index-change ${changeClass}">
+                                    ${arrow} ${changeSymbol}${parseFloat(index.change || 0).toFixed(2)} 
+                                    (${changeSymbol}${parseFloat(index.change_percent || 0).toFixed(2)}%)
+                                </div>
+                            </div>
+                            <div class="index-details">
+                                <div class="index-volume">
+                                    Vol: ${index.volume ? (index.volume / 1000000).toFixed(1) + 'M' : 'N/A'}
+                                </div>
+                                <div class="index-time">
+                                    🕐 ${new Date(index.last_update || Date.now()).toLocaleTimeString()}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                updateIndicesStatus(`Updated: ${new Date().toLocaleTimeString()}`);
+                lastIndicesUpdate = Date.now();
+            } else {
+                displayDemoIndices();
+            }
+        }
+        
+        function displayDemoIndices() {
+            console.log('📊 Displaying demo indices data');
+            
+            const demoIndices = [
+                { name: 'NIFTY 50', value: 24636.45, change: 45.20, change_percent: 0.18, sector: 'Broad Market' },
+                { name: 'BANK NIFTY', value: 53344.23, change: -125.30, change_percent: -0.23, sector: 'Banking' },
+                { name: 'NIFTY IT', value: 42150.67, change: 89.45, change_percent: 0.21, sector: 'Technology' },
+                { name: 'SENSEX', value: 81086.78, change: 123.75, change_percent: 0.15, sector: 'Broad Market' }
+            ];
+            
+            const container = document.getElementById('indices-container');
+            container.innerHTML = demoIndices.map(index => {
+                const changeClass = index.change > 0 ? 'positive' : 
+                                   index.change < 0 ? 'negative' : 'neutral';
+                const changeSymbol = index.change > 0 ? '+' : '';
+                const arrow = index.change > 0 ? '↗️' : index.change < 0 ? '↘️' : '➡️';
+                
+                return `
+                    <div class="index-card fadeIn">
+                        <div class="index-header">
+                            <div class="index-name">${index.name}</div>
+                            <div class="index-sector">${index.sector}</div>
+                        </div>
+                        <div class="index-value">₹${index.value.toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>
+                        <div class="index-change-container">
+                            <div class="index-change ${changeClass}">
+                                ${arrow} ${changeSymbol}${index.change.toFixed(2)} (${changeSymbol}${index.change_percent.toFixed(2)}%)
+                            </div>
+                        </div>
+                        <div class="index-details">
+                            <div class="index-volume">🎭 Demo Data</div>
+                            <div class="index-time">🕐 ${new Date().toLocaleTimeString()}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            updateIndicesStatus('Demo mode - Limited connectivity');
+        }
+        
+        function updateIndicesStatus(message) {
+            const statusElement = document.getElementById('indices-status');
+            statusElement.innerHTML = `<span class="live-dot"></span>${message}`;
+        }
+        
+        // Technical Signals Management
+        function refreshTechnicalSignals() {
+            console.log('🎯 Refreshing technical signals...');
+            
+            fetch('/api/technical-signals')
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('🎯 Technical signals received:', data);
+                    updateTechnicalSignals(data.data);
+                })
+                .catch(error => {
+                    console.error('❌ Error loading technical signals:', error);
+                    showEmptySignals('Error loading signals. Please refresh or check connection.');
+                });
+        }
+        
+        function updateTechnicalSignals(signals) {
+            const container = document.getElementById('signals-container');
+            
+            if (!signals || signals.length === 0) {
+                showEmptySignals();
+                return;
+            }
+            
+            container.innerHTML = signals.map(signal => {
+                const indicators = signal.indicators || {};
+                const rsi = indicators.rsi || {};
+                const macd = indicators.macd || {};
+                const adx = indicators.adx || {};
+                const bb = indicators.bollinger_bands || {};
+                
+                return `
+                    <div class="signal-card signal-${signal.signal.toLowerCase()} fadeIn">
+                        <div class="signal-header">
+                            <div class="signal-info">
+                                <h4>${signal.symbol}</h4>
+                                <div class="signal-price">₹${(signal.price || 0).toFixed(2)}</div>
+                            </div>
+                            <div class="signal-type">${signal.signal}</div>
+                        </div>
+                        
+                        <div class="confidence-section">
+                            <div class="confidence-label">
+                                <span>Confidence Score</span>
+                                <span>${(signal.confidence || 0).toFixed(1)}%</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${signal.confidence || 0}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="indicators">
+                            <div class="indicator">
+                                <div class="indicator-value">${(rsi.value || 0).toFixed(1)}</div>
+                                <div class="indicator-label">RSI</div>
+                            </div>
+                            <div class="indicator">
+                                <div class="indicator-value">${(macd.macd || 0).toFixed(2)}</div>
+                                <div class="indicator-label">MACD</div>
+                            </div>
+                            <div class="indicator">
+                                <div class="indicator-value">${(adx.adx || 0).toFixed(1)}</div>
+                                <div class="indicator-label">ADX</div>
+                            </div>
+                            <div class="indicator">
+                                <div class="indicator-value">${((bb.position || 0.5) * 100).toFixed(0)}%</div>
+                                <div class="indicator-label">BB Pos</div>
+                            </div>
+                        </div>
+                        
+                        ${signal.signal !== 'HOLD' ? `
+                            <div class="trade-params">
+                                <div class="trade-param">
+                                    <strong>Entry Price</strong>
+                                    ₹${signal.entry_price ? signal.entry_price.toFixed(2) : '---'}
+                                </div>
+                                <div class="trade-param">
+                                    <strong>Stop Loss</strong>
+                                    ₹${signal.stop_loss ? signal.stop_loss.toFixed(2) : '---'}
+                                </div>
+                                <div class="trade-param">
+                                    <strong>Target</strong>
+                                    ₹${signal.target ? signal.target.toFixed(2) : '---'}
+                                </div>
+                            </div>
+                            <div style="text-align: center; margin-top: 15px; font-size: 0.95rem; color: #00d2ff;">
+                                📊 Risk:Reward Ratio = 1:${signal.risk_reward_ratio ? signal.risk_reward_ratio.toFixed(1) : '0'}
+                            </div>
+                        ` : ''}
+                        
+                        <div class="signal-summary">
+                            ${rsi.status || 'Neutral'} RSI • ${adx.trend_direction || 'Sideways'} Trend • ${adx.trend_strength || 'Weak'} Momentum
+                            <br><small>Generated: ${new Date(signal.timestamp).toLocaleString()}</small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function showEmptySignals(message = 'No trading signals available') {
+            const container = document.getElementById('signals-container');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <h3>📊 ${message}</h3>
+                    <p>Add stocks to your watchlist or refresh the data to generate new trading signals.</p>
+                    <button class="btn btn-primary" onclick="refreshAllData()" style="margin-top: 20px;">
+                        🔄 Refresh Data
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Market Overview Updates
+        function updateMarketOverview(overview) {
+            if (!overview) return;
+            
+            const sentimentColors = {
+                'BULLISH': '#00ff88',
+                'BEARISH': '#ff4757', 
+                'NEUTRAL': '#ffa502'
+            };
+            
+            const sentimentColor = sentimentColors[overview.market_sentiment] || '#ffa502';
+            
+            document.getElementById('market-sentiment').innerHTML = 
+                `<span style="color: ${sentimentColor}">${overview.market_sentiment}</span>`;
+            document.getElementById('active-signals').textContent = overview.total_signals || 0;
+            document.getElementById('avg-confidence').textContent = `${overview.avg_confidence || 0}%`;
+            document.getElementById('trend-strength').textContent = overview.trend_strength || 'UNKNOWN';
+        }
+        
+        // Main Data Refresh Function
+        function refreshAllData() {
+            console.log('🔄 Starting comprehensive data refresh...');
+            
+            const refreshBtn = document.querySelector('.btn-primary');
+            const originalText = refreshBtn.textContent;
+            
+            refreshBtn.textContent = '⏳ Refreshing...';
+            refreshBtn.disabled = true;
+            
+            // Load all data sources
+            loadMarketIndices();
+            refreshTechnicalSignals();
+            
+            // API refresh call
+            fetch('/api/comprehensive-refresh')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('✅ Comprehensive refresh completed:', data);
+                    updateLastUpdateTime();
+                    showNotification('Data refreshed successfully!', 'success');
+                })
+                .catch(error => {
+                    console.error('❌ Refresh error:', error);
+                    showNotification('Refresh failed. Please try again.', 'error');
+                })
+                .finally(() => {
+                    setTimeout(() => {
+                        refreshBtn.textContent = originalText;
+                        refreshBtn.disabled = false;
+                    }, 3000);
+                });
+            
+            // Also trigger via WebSocket if connected
+            if (socket && socket.connected) {
+                socket.emit('request_refresh');
+            }
+        }
+        
+        function toggleAutoRefresh() {
+            autoRefreshEnabled = !autoRefreshEnabled;
+            const btn = document.getElementById('auto-refresh-btn');
+            
+            if (autoRefreshEnabled) {
+                btn.innerHTML = '⏸️ Auto Refresh';
+                btn.className = 'btn btn-danger';
+                showNotification('Auto refresh enabled', 'info');
+                console.log('🔄 Auto refresh enabled');
+            } else {
+                btn.innerHTML = '▶️ Auto Refresh';
+                btn.className = 'btn btn-success';
+                showNotification('Auto refresh disabled', 'info');
+                console.log('⏸️ Auto refresh disabled');
+            }
+        }
+        
+        function updateLastUpdateTime() {
+            const now = new Date();
+            document.getElementById('last-update').textContent = 
+                `⏰ Updated: ${now.toLocaleTimeString()}`;
+        }
+        
+        // Notification System
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.style.cssText = `
+                position: fixed; top: 20px; right: 20px; z-index: 10000;
+                background: ${type === 'success' ? '#00ff88' : type === 'error' ? '#ff4757' : '#00d2ff'};
+                color: ${type === 'success' || type === 'info' ? '#000' : '#fff'};
+                padding: 12px 20px; border-radius: 10px;
+                font-weight: bold; max-width: 300px;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Initialization
+        function initializeDashboard() {
+            console.log('🚀 Initializing Enhanced Trading Dashboard...');
+            
+            // Setup all functionality
+            setupSearchFunctionality();
+            initializeWebSocket();
+            
+            // Initial data load
+            setTimeout(() => {
+                loadMarketIndices();
+                refreshTechnicalSignals();
+            }, 1000);
+            
+            // Setup auto refresh intervals
+            setInterval(() => {
+                if (autoRefreshEnabled) {
+                    console.log('⏰ Auto refresh triggered');
+                    refreshAllData();
+                }
+            }, 120000); // 2 minutes
+            
+            // Refresh indices more frequently
+            setInterval(() => {
+                if (autoRefreshEnabled) {
+                    loadMarketIndices();
+                }
+            }, 30000); // 30 seconds
+            
+            console.log('✅ Enhanced Trading Dashboard initialized successfully');
+        }
+        
+        // Start the dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+        
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') {
+                console.log('👁️ Page became visible, refreshing data...');
+                setTimeout(() => {
+                    loadMarketIndices();
+                    refreshTechnicalSignals();
+                }, 500);
+            }
+        });
+        
+        console.log('🎯 Enhanced Trading Dashboard Script Loaded');
+    </script>
+</body>
+</html>
